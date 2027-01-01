@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI indicators - ChartDesk</title><link rel="stylesheet" href="css/screens.css"></head><body>
+<p><a href="index.html">&larr; Back to charts</a> &nbsp; <a href="screens.html">Screens</a> &nbsp; <a href="http://localhost:8810" target="_blank" rel="noopener">Market Lab</a></p>
+<h1>AI indicators</h1>
+<p id="msg" class="bad" role="alert"></p>
+<div class="card"><h2>1. Stock and indicator</h2>
+<div class="row"><input id="symbol" value="RELIANCE" aria-label="Stock symbol">
+<select id="tf" aria-label="Timeframe"><option value="1d|10y">Daily (10 years)</option><option value="1h|2y">1 hour (2 years)</option><option value="15m|60d">15 minutes (60 days)</option></select></div>
+<div class="row" id="pick"></div></div>
+<div class="card"><h2>2. How to use: <span id="gname"></span></h2><ol id="guide"></ol>
+<div class="mu">"AI" here means simple learning from this chart's own past. It is not a prediction.</div></div>
+<div class="card"><h2>3. Backtest settings</h2>
+<div class="row"><label>Stop-loss % <input id="stop" type="number" value="5" min="0" step="0.5"></label>
+<label>Target % <input id="target" type="number" value="0" min="0" step="0.5"></label>
+<label>Exit after candles <input id="hold" type="number" value="0" min="0"></label>
+<label>Cost % per trade <input id="cost" type="number" value="0.2" min="0" step="0.05"></label></div>
+<div class="mu">0 = off. A SELL signal always closes the trade. Buy only: no short selling.</div>
+<div class="row"><button id="one" class="main">Show and backtest</button><button id="five" class="main">Compare all 5</button><button id="list">Test on my stock list</button></div></div>
+<div class="card"><h2>Chart (last 150 candles)</h2><canvas id="cv" width="860" height="420" style="width:100%"></canvas><div class="mu" id="note"></div></div>
+<div class="card"><h2>Results</h2><div class="mu" id="summary">Nothing run yet.</div><div class="scroll" id="table"></div></div>
+<p class="mu">For study only, not investment advice. Past results do not promise future results. The newest candle can still change until it closes. Data is from Yahoo Finance and can be wrong or late. Numbers can differ a little from TradingView.</p>
+<script type="module" src="js/ai-page.js"></script><script type="module" src="js/close-backup.js"></script><script type="module" src="js/ai-chat.js"></script>
+</body></html>

@@ -313,6 +313,12 @@ class UserDataStore:
         remove_stale_temps(self.dir)
         remove_stale_temps(self.backup_dir)      # a backup is written the same way (atomic_write)
 
+    after_write = None          # set by StoreRoutes: copies the new data to the backup folder
+
+    def _after(self):
+        if self.after_write:
+            self.after_write()
+
     def today(self):
         return time.strftime("%Y-%m-%d", time.localtime(self.clock()))
 
@@ -422,7 +428,9 @@ class UserDataStore:
                 doc = json.loads(cur.decode("utf-8")) if cur is not None else None
                 raise StoreError(412, "conflict", "the data changed since you read it",
                                  {"etag": tag, "doc": doc})
-            return self._replace_locked(cur, out, obj, backup_kind)
+            reply = self._replace_locked(cur, out, obj, backup_kind)
+        self._after()
+        return reply
 
     def _replace_locked(self, cur, out, obj, backup_kind):
         kept = None
@@ -455,7 +463,9 @@ class UserDataStore:
             why = validate_doc(obj)
             if why:
                 raise StoreError(400, "bad_request", why)
-            return self._replace_locked(cur, serialize(obj), obj, backup_kind)
+            reply = self._replace_locked(cur, serialize(obj), obj, backup_kind)
+        self._after()
+        return reply
 
     # ---- item 31: the alert heartbeat ----
     def note_heartbeat(self, body):

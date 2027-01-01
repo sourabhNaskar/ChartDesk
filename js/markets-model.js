@@ -33,11 +33,12 @@ export const SYMBOL_RE = /^[A-Za-z0-9^.=&\-]{1,20}$/;
 
 /* ---------------- the strip ---------------- */
 /** The plan's list: the US indices, the VIX, the 10-year yield, the dollar index, gold, crude, bitcoin. */
-export const STRIP_DEFAULT = Object.freeze(["^GSPC", "^IXIC", "^DJI", "^RUT", "^VIX", "^TNX", "DX-Y.NYB", "GC=F", "CL=F", "BTC-USD"]);
+export const STRIP_DEFAULT = Object.freeze(["^NSEI", "^BSESN", "^NSEBANK", "^INDIAVIX", "INR=X", "GC=F", "CL=F", "BTC-USD", "^GSPC", "^IXIC"]);
 /** At most this many symbols in the strip (their quotes ride the watchlist's one call). */
 export const STRIP_MAX = 20;
 /** Short names for well-known market symbols (the strip is slim); any other symbol shows itself. */
 export const SHORT_NAMES = Object.freeze({
+  "^NSEI": "Nifty 50", "^BSESN": "Sensex", "^NSEBANK": "Bank Nifty", "^INDIAVIX": "India VIX", "INR=X": "USD/INR",
   "^GSPC": "S&P 500", "^IXIC": "Nasdaq", "^DJI": "Dow", "^RUT": "Russell", "^VIX": "VIX", "^NDX": "Nasdaq 100",
   "^TNX": "10Y yield", "^IRX": "13W yield", "^FVX": "5Y yield", "^TYX": "30Y yield",
   "DX-Y.NYB": "Dollar", "GC=F": "Gold", "SI=F": "Silver", "HG=F": "Copper", "CL=F": "Crude", "BZ=F": "Brent",

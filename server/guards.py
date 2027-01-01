@@ -141,7 +141,7 @@ PRIVATE_DIRS = ("userdata", "__pycache__")
 # Fix (audit): static serving is an allowlist, not a denylist — only the app's own assets are
 # public. Source (server/, tests/, launch/), docs, images and any file a user drops into the
 # folder (e.g. an exported backup) are never served without the access token routes.
-PUBLIC_FILES = frozenset({"index.html", "offline.html", "sw.js", "manifest.webmanifest"})
+PUBLIC_FILES = frozenset({"index.html", "ai.html", "screens.html", "offline.html", "sw.js", "manifest.webmanifest"})
 PUBLIC_DIRS = frozenset({"css", "js", "vendor", "icons"})
 
 

@@ -1,0 +1,23 @@
+ChartDesk (changed copy) - how to start on Windows 10 or 11, 64-bit
+
+1. Unzip the whole folder, for example to D:\ChartDesk
+2. Double-click "Setup Python (run once).bat"   (needs internet; nothing is installed)
+3. Double-click "Start Portable.bat"
+4. Click "Screens" in the top bar for screeners, backtest and backup.
+
+Do not use "Get the desktop app" inside ChartDesk: that shortcut looks for an installed Python.
+To make a shortcut: right-click "Start Portable.bat" > Send to > Desktop.
+
+Automatic backup goes to the ChartDesk-Backups folder in your user folder. Change it on the
+Screens page to a folder outside this PC's C: drive or one that Google Drive for desktop syncs.
+
+Added to the original (github.com/0xh0ll0w/ChartDesk, AGPL-3.0, see LICENSE.txt), December 2026:
+screens.html, css/screens.css, server/ai.py, js/screens.js, js/screen-core.js, server/extras.py, the two .bat
+files, this note; small changes in index.html, server/storage.py and server/store_routes.py.
+
+Kotak Neo live prices (read only): open Screens, find "Live prices" (choose Yahoo Finance, Kotak Neo or Fyers; for Fyers follow "Fyers setup" on the same page), paste the access token from Neo app More > Trade API. No MPIN or TOTP is needed and the app cannot place orders.
+Safety: never send or upload the userdata folder. On Windows the Gemini, Kotak and Fyers keys inside are encrypted for your Windows account; on another computer type them again.
+AI indicators: tap AI on the chart toolbar. Five indicators, each with a guide and backtest.
+Market Lab (a separate free app): install it once with its install.bat, start its run.bat, then tap "Lab" on the ChartDesk toolbar. Download: https://github.com/heysanjeevv/market-lab/archive/refs/heads/main.zip
+Ask AI: tap "Ask AI" on the chart, Screens or AI page. It needs a free Gemini key (aistudio.google.com/apikey), saved once on the Screens page.
+If Market Lab is running, Ask AI also reads its free data. The Gemini key stays in ChartDesk; do not copy it into Market Lab.

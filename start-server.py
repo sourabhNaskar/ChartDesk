@@ -48,6 +48,7 @@ if HERE not in sys.path:
     sys.path.insert(0, HERE)
 
 from server import VERSION  # noqa: E402
+from server.nifty import start_updater  # noqa: E402
 from server.guards import (  # noqa: E402,F401  (re-exported for tests and later items)
     APP_CSP, CANONICAL_HOST, MAX_SEGMENT, MOVE_SCRIPT, PRIVATE_DIRS, YAHOO_EXACT,
     YAHOO_SYMBOL_DIRS, allowed_hosts, canonical_url, classify_host, cross_site_blocked,
@@ -143,6 +144,10 @@ def main(argv=None):
         print("TEST MODE: --allow-test-dirs; desktop shortcuts go only into the target_dir a "
               "request names", flush=True)
     try:
+        if httpd.app.store is not None:
+            httpd.app.store.extras.on_close()      # a copy of the data as it was left last time
+        if httpd.app.store is not None:
+            start_updater(httpd.app.store.userdata)  # the "Nifty 50" list, kept up to date
         httpd.serve_forever()
     except KeyboardInterrupt:
         pass

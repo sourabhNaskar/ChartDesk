@@ -913,13 +913,16 @@ class App:
             s, source = self.serve_fred(plan, allow_fred_key)
         else:
             s = self.serve(plan)
+        body = s.body
+        if route == "quote" and s.status == 200 and self.store is not None:
+            body = self.store.live_patch(body)           # live Kotak or Fyers price, if chosen
         headers = {"X-CD-Cache": s.cache, "X-CD-Age": str(int(s.age))}
         if route == "fred":
             headers["X-CD-FRED"] = source
         off = self.offset.seconds()
         if off is not None:
             headers["X-CD-Clock"] = f"{off:.2f}"
-        return s.status, s.body, headers
+        return s.status, body, headers
 
     def handle_store(self, method, path, query, headers, body):
         """/api/userdata* and /api/keys* -> (status, body bytes, headers). The handler has already

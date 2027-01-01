@@ -349,6 +349,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         body = self.read_body(0, parts.path)
         if body is None:
             return                              # answered (411/413/400) or the client went away
+        if self.app.store is not None:
+            self.app.store.extras.on_close()        # a copy before "Stop ChartDesk"
         out = json.dumps(self.app.stop_info()).encode("utf-8")
         stop = getattr(self.server, "stop_from_app", None)
         if stop is not None:

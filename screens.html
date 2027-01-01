@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Screens and backtest - ChartDesk</title><link rel="stylesheet" href="css/screens.css"></head><body>
+<p><a href="index.html">&larr; Back to charts</a> &nbsp; <a href="ai.html">AI indicators</a> &nbsp; <a href="http://localhost:8810" target="_blank" rel="noopener">Market Lab</a></p>
+<h1>Screens and backtest</h1>
+<p id="msg" class="bad" role="alert"></p>
+<div class="card"><h2>1. Stock list</h2>
+<textarea id="symbols" rows="4" aria-label="Stock symbols" placeholder="RELIANCE, TCS, INFY"></textarea>
+<div class="row"><button id="nifty">Load Nifty 500</button></div>
+<div class="row"><label>Or load a CSV with a Symbol column (such as the Nifty 500 list) <input id="csv" type="file" accept=".csv,.txt"></label></div>
+<div class="mu" id="count"></div></div>
+<div class="card"><h2>2. Choose a screen</h2><div class="row" id="screens"></div><div class="mu" id="rules"></div>
+<div class="row"><button id="run" class="main">Run screen</button><button id="bt" class="main">Backtest</button><button id="stopRun" disabled>Cancel</button>
+<button id="del" hidden>Delete this screen</button></div>
+<div class="row"><label>Stop-loss % <input id="stop" type="number" value="5" min="0" step="0.5"></label>
+<label>Target % <input id="target" type="number" value="10" min="0" step="0.5"></label>
+<label>Exit after days <input id="days" type="number" value="20" min="1"></label>
+<label>Cost % per trade <input id="cost" type="number" value="0.2" min="0" step="0.05"></label>
+<label>Test last <select id="years"><option value="1">1 year</option><option value="3" selected>3 years</option><option value="5">5 years</option><option value="0">all data</option></select></label></div></div>
+<div class="card"><h2 id="resTitle">Results</h2><div class="mu" id="progress">Nothing run yet.</div><div id="summary"></div><div class="mu" id="why"></div><div class="row"><button id="copyAI" hidden>Copy report for AI</button></div><div class="scroll" id="table"></div></div>
+<div class="card"><h2>New screen</h2>
+<textarea id="want" rows="3" aria-label="Describe your screen" placeholder="Write what you want, e.g. rising stocks above EMA 200 with volume double the average"></textarea>
+<div class="row"><button id="make" class="main">Make rules with AI</button></div>
+<div class="mu" id="aiNote" role="status"></div>
+<div class="row"><input id="aiKey" type="password" autocomplete="off" placeholder="Gemini API key" aria-label="Gemini API key"><button id="saveKey">Save key</button><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Get a free key</a></div>
+<div class="mu">Check the rules below before saving. AI can misunderstand. What you type is sent to Google; on the free plan Google may use it.</div>
+<div class="row"><select id="bf" aria-label="Figure"></select><select id="bo" aria-label="Comparison"><option>&gt;</option><option>&gt;=</option><option>&lt;</option><option>&lt;=</option></select>
+<select id="br" aria-label="Compare with"></select><input id="bv" type="number" step="any" placeholder="Number" aria-label="Number"><button id="add">Add rule</button></div>
+<div class="row" id="draft"></div>
+<div class="row"><input id="name" placeholder="Name of the screen" aria-label="Name of the screen" maxlength="60"><button id="save" class="main">Save screen</button></div></div>
+<div class="card"><h2>Live prices: Yahoo, Kotak Neo or Fyers (read only)</h2>
+<div class="mu">For live NSE prices in the watchlist and the index strip. In the Neo app open More, then Trade API, and copy the access token. Never type your MPIN or TOTP here: it is not needed and ChartDesk cannot place orders.</div>
+<div class="row"><label>Live price source <select id="kSource"><option value="yahoo">Yahoo Finance</option><option value="kotak">Kotak Neo</option><option value="fyers">Fyers</option></select></label></div>
+<div class="row"><input id="kToken" type="password" autocomplete="off" placeholder="Kotak access token" aria-label="Kotak access token"><button id="kSave">Save token</button><button id="kOff">Remove</button></div>
+<div class="mu" id="kNote" role="status"></div></div>
+<div class="card"><h2>Fyers setup</h2>
+<div class="mu">In the Fyers API dashboard create an app with the <b>Market Data</b> permission only, redirect URL https://127.0.0.1. Save its App ID and Secret ID once. Then log in each day: tap Log in to Fyers, and after login copy the whole address of the page that opens (it may say it cannot be reached) and paste it below.</div>
+<div class="row"><input id="fApp" autocomplete="off" placeholder="App ID" aria-label="Fyers App ID"><input id="fSecret" type="password" autocomplete="off" placeholder="Secret ID" aria-label="Fyers Secret ID"></div>
+<div class="row"><input id="fRedirect" class="wide" placeholder="Redirect URL (https://127.0.0.1)" aria-label="Fyers redirect URL"></div>
+<div class="row"><button id="fSave">Save app</button><button id="fOff">Remove</button><a id="fLogin" target="_blank" rel="noopener" hidden>Log in to Fyers</a></div>
+<div class="row"><input id="fCode" type="password" class="wide" autocomplete="off" placeholder="Paste the address after login" aria-label="Address after Fyers login"><button id="fDone">Finish login</button></div>
+<div class="mu" id="fNote" role="status"></div></div>
+<div class="card"><h2>Backup and restore</h2>
+<div class="mu">A copy is updated each time your data is saved: one file per day, plus one each time you close ChartDesk. The newest 30 of each are kept. Keys are never included. Choose a folder outside ChartDesk.</div>
+<div class="row"><input id="folder" class="wide" placeholder="Full folder path, such as D:\ChartDeskBackup" aria-label="Backup folder"></div>
+<div class="row"><button id="setFolder">Save folder</button><button id="now">Back up now</button></div>
+<div class="row"><select id="files" aria-label="Backup to restore"></select><button id="restore">Restore</button></div>
+<div class="mu" id="bstat" role="status"></div></div>
+<p class="mu">For study only, not investment advice. Past results do not promise future results. A list of today's stocks leaves out companies that dropped out, which makes a backtest look better than reality. Data is from Yahoo Finance and can be wrong or late.</p>
+<script type="module" src="js/screens.js"></script><script type="module" src="js/close-backup.js"></script><script type="module" src="js/ai-chat.js"></script>
+</body></html>

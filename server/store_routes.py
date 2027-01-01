@@ -6,6 +6,10 @@ import time
 
 from .api import BadRequest, Query
 from .keys import MAX_BODY as KEYS_MAX_BODY, SEND_BODY_MAX, KeyStore, valid_provider_id
+from .ai import Ai
+from .fyers import Fyers
+from .kotak import Kotak
+from .extras import MAX_SCREENS_BYTES, Extras, nifty500
 from .storage import (BACKUP_MAX_BYTES, CLIENT_BACKUP_KINDS, MAX_BYTES, StoreError, UserDataStore,
                       parse_etag, quoted)
 
@@ -22,6 +26,18 @@ def body_limit(method, path):
         return MAX_BYTES
     if method == "POST" and path == "/api/userdata/backup":
         return BACKUP_MAX_BYTES
+    if method == "PUT" and path in ("/api/ai", "/api/kotak"):
+        return 1024
+    if method == "PUT" and path == "/api/fyers":
+        return 8192
+    if method == "POST" and path == "/api/ai/rules":
+        return 16 * 1024
+    if method == "POST" and path == "/api/ai/ask":
+        return 96 * 1024
+    if method == "PUT" and path == "/api/screens":
+        return MAX_SCREENS_BYTES
+    if method == "POST" and path.startswith("/api/backup/"):
+        return 4096
     if method == "POST" and path == "/api/userdata/alerts-heartbeat":
         return 512
     if method == "PUT" and path.startswith("/api/keys/"):
@@ -34,7 +50,8 @@ def body_limit(method, path):
 
 
 def is_store_path(path):
-    return path in ("/api/userdata", "/api/keys") or path.startswith(("/api/userdata/", "/api/keys/"))
+    return path in ("/api/userdata", "/api/keys", "/api/screens", "/api/backup", "/api/nifty500", "/api/ai", "/api/ai/rules", "/api/ai/ask", "/api/kotak", "/api/fyers") \
+        or path.startswith(("/api/userdata/", "/api/keys/", "/api/backup/"))
 
 
 class StoreRoutes:
@@ -42,6 +59,17 @@ class StoreRoutes:
         self.userdata = UserDataStore(directory, clock)
         self.keys = KeyStore(directory, client, clock, **key_kwargs)
         self.clock = clock
+        self.extras = Extras(self.userdata, clock)
+        self.userdata.after_write = self.extras.mirror
+        self.ai = Ai(self.userdata.dir)
+        self.kotak = Kotak(self.userdata.dir)
+        self.fyers = Fyers(self.userdata.dir)
+
+    def live_patch(self, body):
+        """Live broker price over a Yahoo /quote answer, from the source the user chose."""
+        if self.kotak.status()["source"] == "fyers":
+            return self.fyers.patch(body)
+        return self.kotak.patch(body)
 
     @property
     def dir(self):
@@ -69,6 +97,64 @@ class StoreRoutes:
                 Query(query, set())
                 return self._put(headers, body)
             return self._allow("GET, PUT")
+        if path == "/api/ai":
+            Query(query, set())
+            if method == "GET":
+                return 200, _json(self.ai.status()), dict(JSON_HEADERS)
+            if method == "PUT":
+                return 200, _json(self.ai.set_key(body)), dict(JSON_HEADERS)
+            return self._allow("GET, PUT")
+        if path == "/api/kotak":
+            Query(query, set())
+            if method == "GET":
+                return 200, _json(self.kotak.status()), dict(JSON_HEADERS)
+            if method == "PUT":
+                return 200, _json(self.kotak.set_token(body)), dict(JSON_HEADERS)
+            return self._allow("GET, PUT")
+        if path == "/api/fyers":
+            Query(query, set())
+            if method == "GET":
+                return 200, _json(self.fyers.status()), dict(JSON_HEADERS)
+            if method == "PUT":
+                return 200, _json(self.fyers.save(body)), dict(JSON_HEADERS)
+            return self._allow("GET, PUT")
+        if path == "/api/ai/rules":
+            if method != "POST":
+                return self._allow("POST")
+            Query(query, set())
+            return 200, _json(self.ai.rules(body)), dict(JSON_HEADERS)
+        if path == "/api/ai/ask":
+            if method != "POST":
+                return self._allow("POST")
+            Query(query, set())
+            return 200, _json(self.ai.ask(body)), dict(JSON_HEADERS)
+        if path == "/api/nifty500":
+            if method != "GET":
+                return self._allow("GET")
+            Query(query, set())
+            return 200, _json(nifty500()), dict(JSON_HEADERS)
+        if path == "/api/screens":
+            Query(query, set())
+            if method == "GET":
+                return 200, _json(self.extras.read_screens()), dict(JSON_HEADERS)
+            if method == "PUT":
+                return 200, _json(self.extras.write_screens(body)), dict(JSON_HEADERS)
+            return self._allow("GET, PUT")
+        if path == "/api/backup":
+            if method != "GET":
+                return self._allow("GET")
+            Query(query, set())
+            return 200, _json(self.extras.status()), dict(JSON_HEADERS)
+        if path.startswith("/api/backup/"):
+            action = {"close": lambda _: {"ok": True, "name": self.extras.on_close()},
+                      "folder": self.extras.set_folder, "now": lambda _: self.extras.backup_now(),
+                      "restore": self.extras.restore}.get(path[len("/api/backup/"):])
+            if action is None:
+                return 404, _json({"error": "unknown_route"}), dict(JSON_HEADERS)
+            if method != "POST":
+                return self._allow("POST")
+            Query(query, set())
+            return 200, _json(action(body)), dict(JSON_HEADERS)
         if path == "/api/userdata/info":
             if method != "GET":
                 return self._allow("GET")

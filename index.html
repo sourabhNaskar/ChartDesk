@@ -61,6 +61,9 @@
     </div>
     <span class="tb-sep"></span>
     <div class="tb-group" id="tbChart">
+      <a id="labLink" class="tb-btn" href="http://localhost:8810" target="_blank" rel="noopener" data-tip="Market Lab (start its run.bat first)" style="text-decoration:none">Lab</a>
+      <a id="aiLink" class="tb-btn" href="ai.html" data-tip="AI indicators and backtest" style="text-decoration:none">AI</a>
+      <a id="screensLink" class="tb-btn" href="screens.html" data-tip="Screens, backtest and backup" style="text-decoration:none">Screens</a>
       <button id="typeBtn" class="tb-btn" type="button" data-tip="Chart type" aria-haspopup="menu" aria-expanded="false" aria-controls="typeMenu"><span id="typeIco" aria-hidden="true"></span><span id="typeTxt" class="tb-lbl">Candles</span>
         <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
       </button>
@@ -632,5 +635,7 @@
 <script src="js/file-guard.js"></script>
 <script src="vendor/lightweight-charts-5.3.0.standalone.production.js"></script>
 <script type="module" src="js/main.js"></script>
+<script type="module" src="js/close-backup.js"></script>
+<script type="module" src="js/ai-chat.js"></script>
 </body>
 </html>
